@@ -1,4 +1,6 @@
 package model
 
-class Organiser {
-}
+data class Organiser(
+    val name: String,
+
+)

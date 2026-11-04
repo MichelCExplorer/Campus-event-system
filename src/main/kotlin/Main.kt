@@ -1,16 +1,30 @@
-package org.example
+import data.SeedData
+import service.EventService
+import service.StudentService
+import service.ReservationService
+import ui.ConsoleMenu
 
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
-fun main() {
-    val name = "Kotlin"
-    //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-    // to see how IntelliJ IDEA suggests fixing it.
-    println("Hello, " + name + "!")
+fun main(){
+    // Initialise services
 
-    for (i in 1..5) {
-        //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-        // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-        println("i = $i")
+    val studentService = StudentService()
+    for (student in SeedData.students){
+        studentService.addStudent(student)
     }
+    val eventService = EventService()
+    for (event in SeedData.events){
+        eventService.addEvent(event)
+    }
+
+    val reservationService = ReservationService()
+    for (reservation in SeedData.reservations){
+        reservationService.addReservation(reservation)
+    }
+   // Confirm loading
+    println("Students loaded: ${studentService.getAllStudents().size}")
+    println("Events loaded: ${eventService.getAllEvents().size}")
+    println("Reservations loaded: ${reservationService.getAllReservations().size}")
+
+    // Start menu
+    ConsoleMenu(eventService, reservationService, studentService).start()
 }
