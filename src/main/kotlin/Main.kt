@@ -1,41 +1,16 @@
-import data.SeedData
-import model.ReservationStatus
-import service.EventService
-import service.ReservationService
-import service.StudentService
-import ui.ConsoleMenu
+package org.example
 
+//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
+// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 fun main() {
-    println("=== Campus Community Event System ===")
-    println("Loading data...\n")
+    val name = "Kotlin"
+    //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
+    // to see how IntelliJ IDEA suggests fixing it.
+    println("Hello, " + name + "!")
 
-    // Initialise services
-    val studentService = StudentService()
-    for (student in SeedData.students) {
-        studentService.addStudent(student)
+    for (i in 1..5) {
+        //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
+        // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
+        println("i = $i")
     }
-
-    val eventService = EventService()
-    for (event in SeedData.events) {
-        eventService.addEvent(event)
-    }
-
-    val reservationService = ReservationService()
-    for (reservation in SeedData.reservations) {
-        reservationService.addReservation(reservation)
-    }
-
-    // ✅ Calculate counts AFTER reservations are loaded
-    for (event in SeedData.events) {
-        event.reservationCount = reservationService.activeCountForEvent(event.id)
-    }
-
-    // Confirm data loaded
-    println("✅ Students loaded: ${SeedData.students.size}")
-    println("✅ Events loaded: ${SeedData.events.size}")
-    println("✅ Reservations loaded: ${SeedData.reservations.size}")
-    println("\nReady! Opening Student Portal...\n")
-
-    // Start the menu
-    ConsoleMenu(eventService, reservationService, studentService).start()
 }
