@@ -31,16 +31,14 @@ class ReservationService {
 
     fun canReserve(student: Student, event: CommunityEvent): Boolean {
         if (event.status != EventStatus.UPCOMING) return false
-        if (remainingCapacity(event) == 0) return false
+        if (remainingCapacity(event) <= 0) return false
 
         val alreadyReserved = reservations.any {
             it.student.id == student.id &&
                     it.event.id == event.id &&
                     it.status == ReservationStatus.ACTIVE
         }
-        if (alreadyReserved) return false
-
-        return true
+        return !alreadyReserved
     }
 
     fun createReservation(student: Student, event: CommunityEvent): Boolean {
