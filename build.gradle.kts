@@ -1,5 +1,6 @@
 plugins {
-    kotlin("jvm") version "2.4.20"
+    kotlin("jvm") version "2.4.0"
+    application
 }
 
 group = "org.example"
@@ -10,13 +11,16 @@ repositories {
 }
 
 dependencies {
-    testImplementation(kotlin("test"))
+    testImplementation(kotlin("test-junit5"))
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 kotlin {
-    jvmToolchain(21)
+    jvmToolchain(17)
 }
 
 tasks.test {
     useJUnitPlatform()
 }
+application { mainClass.set("MainKt") }
+tasks.named<JavaExec>("run") { standardInput = System.`in` }
