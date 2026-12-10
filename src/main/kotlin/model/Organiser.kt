@@ -1,3 +1,3 @@
 package model
 
-data class Organiser(val organiserName: String)
+data class Organiser(val name: String)

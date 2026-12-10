@@ -4,14 +4,14 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 class CommunityEvent(
-    val eventId: String,
+    val id: String,
     title: String,
     category: String,
     organiser: Organiser,
     date: LocalDate,
     time: LocalTime,
     location: String,
-    maximumCapacity: Int,
+    maxCapacity: Int,
     status: EventStatus
 ) {
     var title = title
@@ -26,7 +26,7 @@ class CommunityEvent(
         internal set
     var location = location
         internal set
-    var maximumCapacity = maximumCapacity
+    var maxCapacity = maxCapacity
         internal set
     var status = status
         internal set

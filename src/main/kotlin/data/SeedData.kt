@@ -23,21 +23,21 @@ class SeedData private constructor() {
         event("E005", "Community Volunteering Day", "Volunteering", "James Wilson", 2, "09:00", "Community Hub", 6, EventStatus.COMPLETED),
         event("E006", "International Students Social", "Social", "Maria Costa", 18, "18:00", "Student Union", 5, EventStatus.CANCELLED)
     )
-    val reservations = mutableListOf(
-        Reservation("R001", "S001", "E001", ReservationStatus.ACTIVE),
-        Reservation("R002", "S002", "E001", ReservationStatus.ACTIVE),
-        Reservation("R003", "S003", "E001", ReservationStatus.USER_CANCELLED),
-        Reservation("R004", "S001", "E002", ReservationStatus.ACTIVE),
-        Reservation("R005", "S002", "E002", ReservationStatus.ACTIVE),
-        Reservation("R006", "S004", "E002", ReservationStatus.ACTIVE),
-        Reservation("R007", "S005", "E002", ReservationStatus.ACTIVE),
-        Reservation("R008", "S006", "E003", ReservationStatus.ACTIVE),
-        Reservation("R009", "S001", "E004", ReservationStatus.COMPLETED),
-        Reservation("R010", "S003", "E004", ReservationStatus.COMPLETED),
-        Reservation("R011", "S004", "E005", ReservationStatus.COMPLETED),
-        Reservation("R012", "S005", "E005", ReservationStatus.USER_CANCELLED),
-        Reservation("R013", "S002", "E006", ReservationStatus.EVENT_CANCELLED),
-        Reservation("R014", "S006", "E006", ReservationStatus.EVENT_CANCELLED)
+    val  reservations = mutableListOf(
+        Reservation("R001", students.first { it.id == "S001" }, events.first { it.id == "E001" }, ReservationStatus.ACTIVE),
+        Reservation("R002", students.first { it.id == "S002" }, events.first { it.id == "E001" }, ReservationStatus.ACTIVE),
+        Reservation("R003", students.first { it.id == "S003" }, events.first { it.id == "E001" }, ReservationStatus.USER_CANCELLED),
+        Reservation("R004", students.first { it.id == "S001" }, events.first { it.id == "E002" }, ReservationStatus.ACTIVE),
+        Reservation("R005", students.first { it.id == "S002" }, events.first { it.id == "E002" }, ReservationStatus.ACTIVE),
+        Reservation("R006", students.first { it.id == "S004" }, events.first { it.id == "E002" }, ReservationStatus.ACTIVE),
+        Reservation("R007", students.first { it.id == "S005" }, events.first { it.id == "E002" }, ReservationStatus.ACTIVE),
+        Reservation("R008", students.first { it.id == "S006" }, events.first { it.id == "E003" }, ReservationStatus.ACTIVE),
+        Reservation("R009", students.first { it.id == "S001" }, events.first { it.id == "E004" }, ReservationStatus.COMPLETED),
+        Reservation("R010", students.first { it.id == "S003" }, events.first { it.id == "E004" }, ReservationStatus.COMPLETED),
+        Reservation("R011", students.first { it.id == "S004" }, events.first { it.id == "E005" }, ReservationStatus.COMPLETED),
+        Reservation("R012", students.first { it.id == "S005" }, events.first { it.id == "E005" }, ReservationStatus.USER_CANCELLED),
+        Reservation("R013", students.first { it.id == "S002" }, events.first { it.id == "E006" }, ReservationStatus.EVENT_CANCELLED),
+        Reservation("R014", students.first { it.id == "S006" }, events.first { it.id == "E006" }, ReservationStatus.EVENT_CANCELLED)
     )
     private fun event(id: String, title: String, category: String, organiser: String, day: Int,
                       time: String, location: String, capacity: Int, status: EventStatus) =

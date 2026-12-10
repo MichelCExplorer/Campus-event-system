@@ -68,12 +68,12 @@ class AdminConsoleMenu(private val service: AdminEventService,
     private fun show(event: CommunityEvent) {
         output("--------------------------------------------")
         val fields = linkedMapOf(
-            "Event ID" to event.eventId, "Event Title" to event.title, "Category" to event.category,
-            "Organiser" to event.organiser.organiserName, "Date" to event.date.format(AdminEventService.dateFormat),
+            "Event ID" to event.id, "Event Title" to event.title, "Category" to event.category,
+            "Organiser" to event.organiser.name, "Date" to event.date.format(AdminEventService.dateFormat),
             "Time" to event.time.format(AdminEventService.timeFormat), "Location" to event.location,
-            "Maximum Capacity" to event.maximumCapacity, "Reservations" to service.getReservationCount(event.eventId),
-            "Remaining Capacity" to service.getRemainingCapacity(event.eventId), "Event Status" to event.status,
-            "Availability" to service.availability(event.eventId))
+            "Maximum Capacity" to event.maxCapacity, "Reservations" to service.getReservationCount(event.id),
+            "Remaining Capacity" to service.getRemainingCapacity(event.id), "Event Status" to event.status,
+            "Availability" to service.availability(event.id))
         fields.forEach { (label, value) -> output("${label.padEnd(19)}: $value") }
         output("--------------------------------------------")
     }
@@ -105,9 +105,9 @@ class AdminConsoleMenu(private val service: AdminEventService,
             val choice = read("Enter your choice:")
             if (choice == "0") return
             operation {
-                val current = EventDetails(event.title, event.category, event.organiser.organiserName,
+                val current = EventDetails(event.title, event.category, event.organiser.name,
                     event.date.format(AdminEventService.dateFormat), event.time.format(AdminEventService.timeFormat),
-                    event.location, event.maximumCapacity)
+                    event.location, event.maxCapacity)
                 val updated = when (choice) {
                     "1" -> current.copy(title = text("Enter event title:"))
                     "2" -> current.copy(category = text("Enter category:"))
@@ -118,7 +118,7 @@ class AdminConsoleMenu(private val service: AdminEventService,
                     "7" -> current.copy(maximumCapacity = capacity())
                     else -> throw IllegalArgumentException("Invalid menu option. Please try again.")
                 }
-                service.modifyEvent(event.eventId, updated)
+                service.modifyEvent(event.id, updated)
                 output("Event successfully modified!")
                 show(event)
             }
@@ -137,7 +137,7 @@ class AdminConsoleMenu(private val service: AdminEventService,
             require(it.equals("Y", true) || it.equals("N", true)) { "Enter Y or N." }; it
         }
         if (confirmation.equals("N", true)) { output("Cancellation declined. Data unchanged."); return@operation }
-        val count = service.cancelEvent(event.eventId)
-        output("Event cancelled successfully.\nEvent ID: ${event.eventId}\nUpdated Status: ${event.status}\nAffected Reservations: $count")
+        val count = service.cancelEvent(event.id)
+        output("Event cancelled successfully.\nEvent ID: ${event.id}\nUpdated Status: ${event.status}\nAffected Reservations: $count")
     }
 }

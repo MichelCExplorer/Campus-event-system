@@ -10,8 +10,8 @@ class AdminEventServiceTest {
     private fun details() = EventDetails("Java Programming Workshop", "Academic", "David Smith", "20 Dec 2026", "10:00", "Computing Lab B15", 30)
     private fun event(id: String = "E001") = service.findEventById(id)!!
     private fun existing(id: String = "E001"): EventDetails = event(id).let {
-        EventDetails(it.title, it.category, it.organiser.organiserName, it.date.format(AdminEventService.dateFormat),
-            it.time.format(AdminEventService.timeFormat), it.location, it.maximumCapacity)
+        EventDetails(it.title, it.category, it.organiser.name, it.date.format(AdminEventService.dateFormat),
+            it.time.format(AdminEventService.timeFormat), it.location, it.maxCapacity)
     }
     @Test fun sixInitialEvents() { assertEquals(6, service.viewAllEvents().size) }
     @Test fun exactSeededStudentsAndReservationLinks() {
@@ -26,7 +26,7 @@ class AdminEventServiceTest {
         assertEquals(listOf("S001:E001", "S002:E001", "S003:E001", "S001:E002", "S002:E002", "S004:E002",
             "S005:E002", "S006:E003", "S001:E004", "S003:E004", "S004:E005", "S005:E005", "S002:E006", "S006:E006"),
             data.reservations.map { "${it.studentId}:${it.eventId}" })
-        assertEquals((1..14).map { "R" + it.toString().padStart(3, '0') }, data.reservations.map { it.reservationId })
+        assertEquals((1..14).map { "R" + it.toString().padStart(3, '0') }, data.reservations.map { it.id })
     }
     @Test fun exactSeededEventDetails() {
         val expected = listOf(
@@ -36,24 +36,24 @@ class AdminEventServiceTest {
             "E004|Student Wellbeing Workshop|Wellbeing|Sarah Lewis|05 Oct 2026|11:00|Room C05|5",
             "E005|Community Volunteering Day|Volunteering|James Wilson|02 Oct 2026|09:00|Community Hub|6",
             "E006|International Students Social|Social|Maria Costa|18 Oct 2026|18:00|Student Union|5")
-        assertEquals(expected, data.events.map { listOf(it.eventId, it.title, it.category, it.organiser.organiserName,
+        assertEquals(expected, data.events.map { listOf(it.id, it.title, it.category, it.organiser.name,
             it.date.format(AdminEventService.dateFormat), it.time.format(AdminEventService.timeFormat), it.location,
-            it.maximumCapacity).joinToString("|") })
+            it.maxCapacity).joinToString("|") })
     }
     @Test fun modifyCategoryDateTimeAndPreserveAssociations() {
         val reservations = data.reservations.toList()
         val original = event()
         service.modifyEvent("E001", existing().copy(category = "New category", date = "29 Feb 2028", time = "23:59"))
         assertSame(original, event())
-        assertEquals("E001", event().eventId)
+        assertEquals("E001", event().id)
         assertEquals("New category", event().category)
         assertEquals("2028-02-29", event().date.toString())
         assertEquals("23:59", event().time.toString())
         assertEquals(reservations, data.reservations)
     }
-    @Test fun threeUpcoming() { assertEquals(listOf("E001", "E002", "E003"), service.viewUpcomingEvents().map { it.eventId }) }
-    @Test fun twoCompleted() { assertEquals(listOf("E004", "E005"), service.viewCompletedEvents().map { it.eventId }) }
-    @Test fun oneCancelled() { assertEquals(listOf("E006"), service.viewCancelledEvents().map { it.eventId }) }
+    @Test fun threeUpcoming() { assertEquals(listOf("E001", "E002", "E003"), service.viewUpcomingEvents().map { it.id }) }
+    @Test fun twoCompleted() { assertEquals(listOf("E004", "E005"), service.viewCompletedEvents().map { it.id }) }
+    @Test fun oneCancelled() { assertEquals(listOf("E006"), service.viewCancelledEvents().map { it.id }) }
     @Test fun e001Reservations() { assertEquals(2, service.getReservationCount("E001")) }
     @Test fun e001Capacity() { assertEquals(4, service.getRemainingCapacity("E001")) }
     @Test fun e002Full() {
@@ -69,9 +69,9 @@ class AdminEventServiceTest {
         assertEquals("Java Programming Workshop", added.title)
         assertEquals(EventStatus.UPCOMING, added.status)
     }
-    @Test fun firstId() { assertEquals("E007", service.addEvent(details()).eventId) }
+    @Test fun firstId() { assertEquals("E007", service.addEvent(details()).id) }
     @Test fun uniqueSubsequentIds() {
-        assertEquals(listOf("E007", "E008", "E009"), List(3) { service.addEvent(details()).eventId })
+        assertEquals(listOf("E007", "E008", "E009"), List(3) { service.addEvent(details()).id })
     }
     @Test fun emptyTitlesRejected() {
         assertFailsWith<IllegalArgumentException> { service.addEvent(details().copy(title = "  ")) }
@@ -91,7 +91,7 @@ class AdminEventServiceTest {
         listOf(0, -1).forEach { assertFailsWith<IllegalArgumentException> { service.addEvent(details().copy(maximumCapacity = it)) } }
     }
     @Test fun modifyTitle() { service.modifyEvent("E001", existing().copy(title = "New title")); assertEquals("New title", event().title) }
-    @Test fun modifyOrganiser() { service.modifyEvent("E001", existing().copy(organiserName = "New organiser")); assertEquals("New organiser", event().organiser.organiserName) }
+    @Test fun modifyOrganiser() { service.modifyEvent("E001", existing().copy(organiserName = "New organiser")); assertEquals("New organiser", event().organiser.name) }
     @Test fun modifyLocation() { service.modifyEvent("E001", existing().copy(location = "New location")); assertEquals("New location", event().location) }
     @Test fun increaseCapacity() {
         service.modifyEvent("E002", existing("E002").copy(maximumCapacity = 6))
@@ -99,7 +99,7 @@ class AdminEventServiceTest {
     }
     @Test fun rejectCapacityBelowOccupancyAtomically() {
         assertFailsWith<IllegalArgumentException> { service.modifyEvent("E002", existing("E002").copy(title = "Changed", maximumCapacity = 3)) }
-        assertEquals(4, event("E002").maximumCapacity)
+        assertEquals(4, event("E002").maxCapacity)
         assertEquals("Five-a-Side Football", event("E002").title)
     }
     @Test fun rejectInvalidId() {
@@ -132,7 +132,7 @@ class AdminEventServiceTest {
         assertEquals(14, data.reservations.size)
         original.forEachIndexed { index, reservation -> assertSame(reservation, data.reservations[index]) }
     }
-    @Test fun cancellationExcludesUpcoming() { service.cancelEvent("E001"); assertFalse(service.viewUpcomingEvents().any { it.eventId == "E001" }) }
+    @Test fun cancellationExcludesUpcoming() { service.cancelEvent("E001"); assertFalse(service.viewUpcomingEvents().any { it.id == "E001" }) }
     @Test fun seededStatusesIndependentOfClock() {
         assertEquals(listOf(EventStatus.UPCOMING, EventStatus.UPCOMING, EventStatus.UPCOMING,
             EventStatus.COMPLETED, EventStatus.COMPLETED, EventStatus.CANCELLED), data.events.map { it.status })
@@ -151,7 +151,12 @@ class AdminEventServiceTest {
         listOf("E004", "E006").forEach { assertFailsWith<IllegalArgumentException> { service.modifyEvent(it, details()) } }
     }
     @Test fun completedReservationsPreservedDuringCancellation() {
-        val record = Reservation("R015", "S003", "E001", ReservationStatus.COMPLETED)
+        val record = Reservation(
+            "R015",
+            data.students.first { it.id == "S003" },
+            data.events.first { it.id == "E001" },
+            ReservationStatus.COMPLETED
+        )
         data.reservations.add(record)
         service.cancelEvent("E001")
         assertEquals(ReservationStatus.COMPLETED, record.status)

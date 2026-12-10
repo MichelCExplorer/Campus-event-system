@@ -14,13 +14,13 @@ data class EventDetails(val title: String, val category: String, val organiserNa
 
 class AdminEventService(private val events: MutableList<CommunityEvent>,
                         private val reservations: MutableList<Reservation>) {
-    init { require(events.map { it.eventId }.distinct().size == events.size) { "Duplicate event IDs." } }
+    init { require(events.map { it.id }.distinct().size == events.size) { "Duplicate event IDs." } }
 
     fun viewAllEvents(): List<CommunityEvent> = events.toList()
     fun viewUpcomingEvents() = events.filter { it.status == EventStatus.UPCOMING }
     fun viewCompletedEvents() = events.filter { it.status == EventStatus.COMPLETED }
     fun viewCancelledEvents() = events.filter { it.status == EventStatus.CANCELLED }
-    fun findEventById(id: String) = events.find { it.eventId.equals(id.trim(), ignoreCase = true) }
+    fun findEventById(id: String) = events.find { it.id.equals(id.trim(), ignoreCase = true) }
     private fun requireEvent(id: String) = requireNotNull(findEventById(id)) { "Event ID not found: ${id.trim()}" }
 
     fun getReservationCount(id: String): Int {
@@ -30,9 +30,9 @@ class AdminEventService(private val events: MutableList<CommunityEvent>,
             EventStatus.COMPLETED -> ReservationStatus.COMPLETED
             EventStatus.CANCELLED -> return 0
         }
-        return reservations.count { it.eventId == event.eventId && it.status == status }
+        return reservations.count { it.eventId == event.id && it.status == status }
     }
-    fun getRemainingCapacity(id: String) = (requireEvent(id).maximumCapacity - getReservationCount(id)).coerceAtLeast(0)
+    fun getRemainingCapacity(id: String) = (requireEvent(id).maxCapacity - getReservationCount(id)).coerceAtLeast(0)
     fun isAvailableForReservations(id: String) = requireEvent(id).status == EventStatus.UPCOMING && getRemainingCapacity(id) > 0
     fun availability(id: String): String = when (requireEvent(id).status) {
         EventStatus.UPCOMING -> if (getRemainingCapacity(id) == 0) "Full" else "Available"
@@ -40,10 +40,10 @@ class AdminEventService(private val events: MutableList<CommunityEvent>,
     }
 
     fun generateEventId(): String {
-        val highest = events.mapNotNull { Regex("E(\\d+)").matchEntire(it.eventId)?.groupValues?.get(1)?.toLongOrNull() }.maxOrNull() ?: 0L
+        val highest = events.mapNotNull { Regex("E(\\d+)").matchEntire(it.id)?.groupValues?.get(1)?.toLongOrNull() }.maxOrNull() ?: 0L
         require(highest < Long.MAX_VALUE) { "Event ID range exhausted." }
         val id = "E" + (highest + 1).toString().padStart(3, '0')
-        require(events.none { it.eventId == id }) { "Duplicate event ID." }
+        require(events.none { it.id == id }) { "Duplicate event ID." }
         return id
     }
 
@@ -78,7 +78,7 @@ class AdminEventService(private val events: MutableList<CommunityEvent>,
         event.date = parseDate(details.date)
         event.time = parseTime(details.time)
         event.location = details.location.trim()
-        event.maximumCapacity = details.maximumCapacity
+        event.maxCapacity = details.maximumCapacity
         return event
     }
 
@@ -86,7 +86,7 @@ class AdminEventService(private val events: MutableList<CommunityEvent>,
     fun cancelEvent(id: String): Int {
         val event = requireEvent(id)
         require(event.status == EventStatus.UPCOMING) { "Only upcoming events can be cancelled." }
-        val affected = reservations.filter { it.eventId == event.eventId && it.status == ReservationStatus.ACTIVE }
+        val affected = reservations.filter { it.eventId == event.id && it.status == ReservationStatus.ACTIVE }
         event.status = EventStatus.CANCELLED
         affected.forEach { it.status = ReservationStatus.EVENT_CANCELLED }
         return affected.size
